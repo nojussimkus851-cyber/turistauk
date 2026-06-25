@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Turistauk.lt – Baidarių nuoma ir nakvynė Žemaitijoje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --forest:#1E4035;--forest-d:#132B23;--forest-l:#2C5B4A;
+  --river:#2F7DAD;--river-l:#4DA6D8;
+  --wood:#8B5E3C;--wood-l:#B07C50;
+  --cream:#F7F3EC;--cream-d:#EDE6D9;--sand:#C9AA7C;
+  --white:#fff;--text:#1A2520;--text-m:#3D5247;--text-s:#5F7A6E;
+  --shadow:0 4px 24px rgba(30,64,53,.13);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);line-height:1.65;overflow-x:hidden;}
+h1,h2,h3{font-family:'Playfair Display',serif;line-height:1.2;}
+h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;}
+h2{font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:700;}
+h3{font-size:clamp(1.1rem,2vw,1.35rem);font-weight:700;}
+p{color:var(--text-m);}
+.container{max-width:1160px;margin:0 auto;padding:0 24px;}
+.section{padding:88px 0;}
+.eyebrow{font-family:'Lato',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--wood);margin-bottom:12px;display:block;}
+.divider{width:52px;height:3px;background:linear-gradient(90deg,var(--river),var(--sand));border-radius:2px;margin:18px 0 28px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:8px;font-family:'Inter',sans-serif;font-size:.93rem;font-weight:600;cursor:pointer;transition:all .22s;border:none;text-decoration:none;}
+.btn-primary{background:var(--forest);color:#fff;box-shadow:0 3px 14px rgba(30,64,53,.3);}
+.btn-primary:hover{background:var(--forest-l);transform:translateY(-2px);}
+.btn-outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75);}
+.btn-outline:hover{background:rgba(255,255,255,.12);border-color:#fff;}
+.btn-river{background:var(--river);color:#fff;}
+.btn-river:hover{background:var(--river-l);transform:translateY(-2px);}
+.btn-wood{background:var(--wood);color:#fff;}
+.btn-wood:hover{background:var(--wood-l);transform:translateY(-2px);}
+.btn-sm{padding:10px 20px;font-size:.85rem;}
+.btn-lg{padding:18px 36px;font-size:1.05rem;}
+
+/* NAV */
+#navbar{position:fixed;top:0;left:0;right:0;z-index:200;padding:0 24px;transition:all .4s;}
+#navbar.scrolled{background:rgba(19,43,35,.97);box-shadow:0 2px 20px rgba(0,0,0,.25);backdrop-filter:blur(10px);}
+.nav-inner{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:72px;}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:#fff;text-decoration:none;text-shadow:0 2px 8px rgba(0,0,0,.4);}
+.nav-logo span{color:var(--sand);}
+.nav-links{display:flex;align-items:center;gap:6px;list-style:none;}
+.nav-links a{color:rgba(255,255,255,.88);font-size:.87rem;font-weight:500;text-decoration:none;padding:8px 12px;border-radius:6px;transition:all .18s;}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.1);}
+.nav-cta{margin-left:12px;}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px;}
+.hamburger span{display:block;width:24px;height:2px;background:#fff;border-radius:2px;}
+.mobile-menu{display:none;position:fixed;top:72px;left:0;right:0;background:var(--forest-d);padding:20px 24px 28px;flex-direction:column;gap:4px;z-index:199;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:rgba(255,255,255,.9);text-decoration:none;padding:12px 16px;border-radius:8px;font-weight:500;}
+.mobile-menu a:hover{background:rgba(255,255,255,.1);}
+.mobile-menu .btn{margin-top:8px;justify-content:center;}
+
+/* ══════════════════════════════
+   HERO – 3D PARALLAX
+══════════════════════════════ */
+#hero{
+  position:relative;height:100vh;min-height:680px;
+  overflow:hidden;display:flex;align-items:center;
+  perspective:1px;
+}
+
+/* River background image layer – parallax via JS */
+.hero-bg-layer{
+  position:absolute;inset:-15% -5%;
+  z-index:0;will-change:transform;
+  transition:transform .05s linear;
+}
+.hero-bg-layer img{
+  width:100%;height:100%;
+  object-fit:cover;object-position:center 40%;
+  display:block;
+}
+
+/* dark gradient overlay */
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(to right, rgba(10,24,17,.88) 0%, rgba(15,35,25,.65) 45%, rgba(10,24,17,.38) 100%),
+    linear-gradient(to top, rgba(10,24,17,.7) 0%, transparent 50%);
+}
+
+/* floating particles canvas */
+#particles-canvas{
+  position:absolute;inset:0;z-index:2;
+  pointer-events:none;opacity:.55;
+}
+
+/* 3D floating leaves / bokeh */
+.bokeh{
+  position:absolute;z-index:2;border-radius:50%;
+  pointer-events:none;animation:floatBokeh linear infinite;
+  filter:blur(1px);
+}
+@keyframes floatBokeh{
+  0%{transform:translateY(100vh) rotate(0deg) scale(.8);opacity:0;}
+  10%{opacity:.6;}
+  90%{opacity:.4;}
+  100%{transform:translateY(-120px) rotate(720deg) scale(1.2);opacity:0;}
+}
+
+/* 3D title tilt container */
+.hero-3d-wrap{
+  position:relative;z-index:10;
+  transform-style:preserve-3d;
+  transition:transform .1s ease-out;
+  will-change:transform;
+  padding-top:72px;
+}
+.hero-content{max-width:780px;}
+
+.hero-content h1{
+  color:#fff;margin-bottom:22px;
+  text-shadow:0 4px 32px rgba(0,0,0,.5),0 1px 0 rgba(0,0,0,.3);
+  transform:translateZ(60px);
+  animation:fadeUp .9s .2s both;
+}
+.hero-content p{
+  color:rgba(255,255,255,.9);font-size:1.1rem;
+  max-width:600px;margin-bottom:38px;line-height:1.8;
+  text-shadow:0 2px 8px rgba(0,0,0,.4);
+  transform:translateZ(40px);
+  animation:fadeUp .9s .4s both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px) translateZ(0)}to{opacity:1;transform:translateY(0) translateZ(0)}}
+
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:44px;animation:fadeUp .9s .55s both;}
+.hero-badges{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;animation:fadeUp .9s .1s both;}
+.hero-badge{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.13);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.25);
+  color:#fff;font-size:.82rem;font-weight:500;
+  padding:8px 16px;border-radius:30px;
+  transition:all .3s;
+}
+.hero-badge:hover{background:rgba(255,255,255,.22);transform:translateY(-2px);}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--sand);flex-shrink:0;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+
+.hero-phones{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp .9s .7s both;}
+.phone-pill{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.11);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:14px;padding:14px 20px;text-decoration:none;
+  transition:all .25s;min-width:210px;
+  box-shadow:0 4px 20px rgba(0,0,0,.2);
+}
+.phone-pill:hover{background:rgba(255,255,255,.22);transform:translateY(-3px) scale(1.02);box-shadow:0 8px 28px rgba(0,0,0,.28);}
+.phone-pill-icon{width:42px;height:42px;border-radius:10px;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.phone-pill-lbl{font-size:.69rem;color:rgba(255,255,255,.65);margin-bottom:2px;}
+.phone-pill-num{font-size:.97rem;color:#fff;font-weight:700;}
+
+/* scroll indicator */
+.scroll-ind{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:rgba(255,255,255,.5);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;
+  z-index:10;animation:bob 2.2s infinite;
+}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+.scroll-arrow{width:20px;height:20px;border-right:2px solid;border-bottom:2px solid;border-color:rgba(255,255,255,.4);transform:rotate(45deg);margin-top:2px;}
+
+/* 3D stat cards floating on hero */
+.hero-float-cards{
+  position:absolute;right:60px;top:50%;transform:translateY(-30%);
+  z-index:10;display:flex;flex-direction:column;gap:16px;
+  animation:fadeUp .9s .8s both;
+}
+.hfc{
+  background:rgba(255,255,255,.12);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.22);border-radius:16px;
+  padding:18px 22px;color:#fff;min-width:170px;
+  box-shadow:0 8px 32px rgba(0,0,0,.25);
+  transition:transform .3s;
+}
+.hfc:hover{transform:translateY(-4px) scale(1.03);}
+.hfc .big{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--sand);line-height:1;}
+.hfc .sml{font-size:.75rem;color:rgba(255,255,255,.7);margin-top:3px;}
+
+/* wave */
+.wave-sep{line-height:0;}.wave-sep svg{display:block;}
+
+/* ABOUT */
+#about{background:#fff;}
+.about-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center;}
+.about-img-wrap{position:relative;}
+.about-img-wrap img{width:100%;border-radius:16px;display:block;aspect-ratio:4/3;object-fit:cover;box-shadow:0 12px 40px rgba(30,64,53,.18);}
+.about-stat{position:absolute;bottom:-22px;right:-22px;background:var(--forest);color:#fff;padding:20px 26px;border-radius:12px;box-shadow:0 8px 32px rgba(30,64,53,.35);}
+.about-stat .num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--sand);line-height:1;}
+.about-stat .lbl{font-size:.76rem;color:rgba(255,255,255,.7);margin-top:4px;}
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:28px;}
+.feat{display:flex;align-items:flex-start;gap:13px;background:var(--cream);border-radius:10px;padding:15px;transition:transform .2s,box-shadow .2s;}
+.feat:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(30,64,53,.1);}
+.feat-icon{width:40px;height:40px;border-radius:10px;background:var(--forest);color:var(--sand);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.feat h4{font-size:.87rem;font-weight:600;margin-bottom:2px;font-family:'Inter',sans-serif;}
+.feat p{font-size:.79rem;color:var(--text-s);}
+
+/* CTA CALL */
+#cta-call{background:linear-gradient(135deg,var(--forest-d) 0%,var(--forest) 55%,#1a5568 100%);padding:80px 0;}
+.cta-inner{text-align:center;}
+.cta-inner h2{color:#fff;margin-bottom:12px;}
+.cta-inner>p{color:rgba(255,255,255,.78);font-size:1.05rem;max-width:500px;margin:0 auto 44px;}
+.cta-phones{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:36px;}
+.cta-card{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:20px 28px;text-decoration:none;transition:all .25s;min-width:260px;}
+.cta-card:hover{background:rgba(255,255,255,.18);transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.22);}
+.cta-card-icon{width:54px;height:54px;border-radius:13px;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.cta-card-who{font-size:.74rem;color:rgba(255,255,255,.62);margin-bottom:3px;font-weight:500;}
+.cta-card-num{font-size:1.18rem;color:#fff;font-weight:700;}
+.cta-card-role{font-size:.72rem;color:rgba(255,255,255,.48);margin-top:2px;}
+.cta-sep{display:flex;align-items:center;gap:14px;max-width:380px;margin:0 auto 28px;}
+.cta-sep::before,.cta-sep::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18);}
+.cta-sep span{color:rgba(255,255,255,.45);font-size:.78rem;white-space:nowrap;}
+.cta-extras{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;}
+.cta-extra{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.68);font-size:.84rem;text-decoration:none;}
+.cta-extra:hover{color:var(--sand);}
+
+/* ROUTES */
+#routes{background:var(--cream);}
+.route-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column;}
+.route-card:hover{transform:translateY(-8px) rotate(.5deg);box-shadow:0 16px 48px rgba(30,64,53,.2);}
+.route-img{height:200px;background-size:cover;background-position:center;position:relative;}
+.ri1{background-image:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80');}
+.ri2{background-image:url('https://images.unsplash.com/photo-1472745433479-4556f22e32c2?w=600&q=80');}
+.ri3{background-image:url('https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600&q=80');}
+.route-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(19,43,53,.55) 0%,transparent 55%);}
+.rbadge{position:absolute;top:14px;left:14px;z-index:1;}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--forest);color:var(--cream);font-size:.7rem;font-weight:600;letter-spacing:.04em;padding:4px 11px;border-radius:20px;text-transform:uppercase;}
+.route-body{padding:24px;flex:1;display:flex;flex-direction:column;}
+.route-body h3{margin-bottom:8px;}
+.route-body p{font-size:.87rem;color:var(--text-s);flex:1;margin-bottom:18px;}
+.route-meta{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;}
+.mpill{display:inline-flex;align-items:center;gap:5px;background:var(--cream-d);color:var(--forest);font-size:.76rem;font-weight:600;padding:4px 11px;border-radius:20px;}
+
+/* ACCOMMODATION */
+#accommodation{background:var(--forest-d);}
+.accom-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:26px;transition:all .28s;}
+.accom-card:hover{background:rgba(255,255,255,.11);transform:translateY(-5px);box-shadow:0 12px 32px rgba(0,0,0,.3);}
+.accom-icon{width:50px;height:50px;border-radius:13px;background:linear-gradient(135deg,var(--forest-l),var(--river));display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px;}
+.accom-card h3{color:var(--cream);margin-bottom:9px;}
+.accom-card p{color:rgba(247,243,236,.7);font-size:.86rem;}
+.accom-card ul{list-style:none;margin-top:13px;display:flex;flex-direction:column;gap:7px;}
+.accom-card ul li{display:flex;align-items:center;gap:9px;color:rgba(247,243,236,.8);font-size:.84rem;}
+.accom-card ul li::before{content:'✓';color:var(--sand);font-weight:700;flex-shrink:0;}
+.amenities-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px;}
+.amenity{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;background:rgba(255,255,255,.05);border-radius:12px;padding:18px 12px;transition:all .25s;}
+.amenity:hover{background:rgba(255,255,255,.1);transform:translateY(-3px);}
+.amenity-icon{font-size:1.7rem;}
+.amenity span{color:rgba(247,243,236,.78);font-size:.78rem;font-weight:500;}
+
+/* PRICING */
+#pricing{background:#fff;}
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;}
+.ptable{width:100%;border-collapse:collapse;}
+.ptable th{background:var(--forest);color:var(--cream);padding:13px 17px;text-align:left;font-size:.84rem;font-weight:600;}
+.ptable th:first-child{border-radius:8px 0 0 0;}.ptable th:last-child{border-radius:0 8px 0 0;text-align:right;}
+.ptable td{padding:13px 17px;border-bottom:1px solid var(--cream-d);font-size:.87rem;color:var(--text-m);}
+.ptable td:last-child{text-align:right;font-weight:700;color:var(--forest);}
+.ptable tr:last-child td{border-bottom:none;}
+.ptable tr:nth-child(even) td{background:var(--cream);}
+.pnote{margin-top:16px;padding:15px 18px;background:rgba(201,170,124,.15);border-left:3px solid var(--sand);border-radius:0 8px 8px 0;font-size:.83rem;color:var(--text-m);}
+.pcards{display:flex;flex-direction:column;gap:15px;}
+.pcard{background:var(--cream);border-radius:14px;padding:22px;display:flex;align-items:flex-start;gap:16px;transition:transform .2s,box-shadow .2s;}
+.pcard:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(30,64,53,.1);}
+.pcard-icon{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;}
+.pcard-icon.g{background:rgba(30,64,53,.12);}.pcard-icon.b{background:rgba(47,125,173,.12);}.pcard-icon.w{background:rgba(139,94,60,.12);}
+.pcard h4{font-size:.97rem;margin-bottom:3px;font-family:'Inter',sans-serif;}
+.pcard .pval{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:900;color:var(--forest);line-height:1;}
+.pcard .punit{font-size:.78rem;color:var(--text-s);}
+
+/* CONTACT */
+#kontaktai{background:var(--cream);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
+.ci{display:flex;align-items:flex-start;gap:15px;margin-bottom:20px;}
+.ci-icon{width:43px;height:43px;border-radius:10px;background:var(--forest);color:var(--sand);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;}
+.ci h4{font-size:.8rem;font-weight:600;color:var(--text-s);margin-bottom:2px;}
+.ci p,.ci a{color:var(--text);font-weight:500;text-decoration:none;}
+.ci a:hover{color:var(--river);}
+.social-row{display:flex;gap:11px;margin-top:26px;}
+.sbtn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:8px;font-size:.83rem;font-weight:600;text-decoration:none;transition:all .2s;}
+.sfb{background:#1877F2;color:#fff;}.sfb:hover{background:#0c5dc7;}
+.sig{background:linear-gradient(135deg,#E1306C,#833AB4,#405DE6);color:#fff;}.sig:hover{opacity:.86;}
+.phone-box{background:linear-gradient(135deg,var(--forest) 0%,var(--forest-l) 100%);border-radius:20px;padding:34px;box-shadow:0 8px 40px rgba(30,64,53,.28);}
+.phone-box h3{color:#fff;margin-bottom:7px;}
+.phone-box .sub{color:rgba(255,255,255,.7);font-size:.9rem;margin-bottom:28px;}
+.pbox-card{display:flex;align-items:center;gap:15px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.17);border-radius:13px;padding:17px 20px;margin-bottom:13px;text-decoration:none;transition:all .2s;}
+.pbox-card:hover{background:rgba(255,255,255,.18);transform:translateX(5px);}
+.pbox-icon{width:50px;height:50px;border-radius:11px;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.pbox-who{font-size:.73rem;color:rgba(255,255,255,.6);margin-bottom:3px;font-weight:500;}
+.pbox-num{font-size:1.2rem;color:#fff;font-weight:700;}
+.pbox-role{font-size:.71rem;color:rgba(255,255,255,.45);margin-top:2px;}
+.pbox-email{display:flex;align-items:center;gap:11px;color:rgba(255,255,255,.78);font-size:.88rem;padding:13px 0;border-top:1px solid rgba(255,255,255,.12);margin-top:4px;text-decoration:none;}
+.pbox-email:hover{color:var(--sand);}
+.pbox-note{font-size:.75rem;color:rgba(255,255,255,.42);margin-top:18px;text-align:center;}
+
+/* FOOTER */
+footer{background:var(--forest-d);color:rgba(247,243,236,.7);padding:52px 0 32px;}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.flogo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:#fff;margin-bottom:13px;display:block;}
+.flogo span{color:var(--sand);}
+footer p{font-size:.84rem;line-height:1.7;}
+footer h5{color:var(--cream);font-size:.88rem;margin-bottom:13px;font-weight:600;}
+footer ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+footer ul li a{color:rgba(247,243,236,.68);text-decoration:none;font-size:.83rem;transition:color .18s;}
+footer ul li a:hover{color:var(--sand);}
+.fbottom{border-top:1px solid rgba(255,255,255,.1);padding-top:26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:.81rem;}
+.fbottom a{color:rgba(247,243,236,.58);text-decoration:none;}
+.fbottom a:hover{color:var(--sand);}
+.nature-pledge{font-size:.78rem;color:rgba(247,243,236,.48);max-width:310px;text-align:right;line-height:1.5;}
+
+/* SECTION HEADER */
+.sh{margin-bottom:46px;}.sh.c{text-align:center;}.sh.c .divider{margin:18px auto 0;}
+
+/* REVEAL */
+[data-r]{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease;}
+[data-r].vis{opacity:1;transform:none;}
+[data-d="1"]{transition-delay:.12s;}[data-d="2"]{transition-delay:.24s;}[data-d="3"]{transition-delay:.36s;}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.hero-float-cards{display:none;}}
+@media(max-width:900px){
+  .grid-3,.amenities-row{grid-template-columns:1fr 1fr;}
+  .about-grid,.contact-grid,.pricing-grid{grid-template-columns:1fr;}
+  .about-img-wrap{margin-bottom:36px;}
+  .about-stat{bottom:12px;right:12px;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .nav-links,.nav-cta{display:none;}
+  .hamburger{display:flex;}
+  .features-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:600px){
+  .section{padding:60px 0;}
+  .grid-2,.grid-3,.amenities-row{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .hero-btns,.hero-phones{flex-direction:column;}
+  .hero-btns .btn{justify-content:center;}
+  .phone-pill{min-width:unset;}
+  .cta-phones{flex-direction:column;align-items:center;}
+  .cta-card{min-width:unset;width:100%;max-width:320px;}
+  .fbottom{flex-direction:column;text-align:center;}
+  .nature-pledge{text-align:center;max-width:100%;}
+  .features-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Turistauk<span>.lt</span></a>
+    <ul class="nav-links">
+      <li><a href="#pradzia">Pradžia</a></li>
+      <li><a href="#routes">Baidarių maršrutai</a></li>
+      <li><a href="#accommodation">Apgyvendinimas</a></li>
+      <li><a href="#pricing">Kainos</a></li>
+      <li><a href="#kontaktai">Kontaktai</a></li>
+    </ul>
+    <a href="tel:+37069975546" class="btn btn-primary btn-sm nav-cta">📞 Skambinkite</a>
+    <button class="hamburger" id="hamburger" aria-label="Meniu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#pradzia" onclick="cm()">Pradžia</a>
+  <a href="#routes" onclick="cm()">Baidarių maršrutai</a>
+  <a href="#accommodation" onclick="cm()">Apgyvendinimas</a>
+  <a href="#pricing" onclick="cm()">Kainos</a>
+  <a href="#kontaktai" onclick="cm()">Kontaktai</a>
+  <a href="tel:+37069975546" class="btn btn-primary" onclick="cm()">📞 Skambinti dabar</a>
+</div>
+
+<!-- HERO -->
+<section id="pradzia">
+  <div id="hero">
+    <!-- PARALLAX BG – Lithuanian river / nature photo -->
+    <div class="hero-bg-layer" id="heroBg">
+      <img
+        src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1920&q=90&auto=format&fit=crop"
+        alt="Upė Žemaitijoje – baidarių nuoma Turistauk.lt"
+        id="heroBgImg"
+        loading="eager" fetchpriority="high"
+      />
+    </div>
+
+    <div class="hero-overlay"></div>
+
+    <!-- Particles canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Bokeh dots injected by JS -->
+
+    <!-- 3D content -->
+    <div class="container" style="position:relative;z-index:10;width:100%;">
+      <div class="hero-3d-wrap" id="hero3d">
+        <div class="hero-content">
+          <div class="hero-badges">
+            <span class="hero-badge"><span class="dot"></span>Nuo 2003 metų</span>
+            <span class="hero-badge"><span class="dot"></span>Jūros upė, Žemaitija</span>
+            <span class="hero-badge"><span class="dot"></span>Dobilų Slėnis</span>
+          </div>
+          <h1>Baidarių nuoma ir nakvynė Žemaitijoje – Turistauk.lt</h1>
+          <p>Atraskite gražiausius Jūros upės vingius, pailsėkite privačioje stovyklavietėje „Dobilų Slėnis" ir patirkite tikrą Žemaitijos gamtos grožį!</p>
+          <div class="hero-btns">
+            <a href="#routes" class="btn btn-primary btn-lg">🛶 Pasirinkti maršrutą</a>
+            <a href="#accommodation" class="btn btn-outline btn-lg">🏡 Apgyvendinimas</a>
+          </div>
+          <div class="hero-phones">
+            <a href="tel:+37069975546" class="phone-pill">
+              <div class="phone-pill-icon">📞</div>
+              <div><div class="phone-pill-lbl">Dženeta – rezervacijos</div><div class="phone-pill-num">+370 699 75546</div></div>
+            </a>
+            <a href="tel:+37065226904" class="phone-pill">
+              <div class="phone-pill-icon">🛶</div>
+              <div><div class="phone-pill-lbl">Artūras – baidarės</div><div class="phone-pill-num">+370 652 26904</div></div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating stat cards (right side) -->
+    <div class="hero-float-cards">
+      <div class="hfc"><div class="big">20+</div><div class="sml">Metų patirtis</div></div>
+      <div class="hfc"><div class="big">3</div><div class="sml">Populiarūs maršrutai</div></div>
+      <div class="hfc"><div class="big">5</div><div class="sml">Poilsio nameliai</div></div>
+    </div>
+
+    <div class="scroll-ind"><span>Slinkti žemyn</span><div class="scroll-arrow"></div></div>
+
+    <!-- Wave bottom -->
+    <div class="wave-sep" style="position:absolute;bottom:0;left:0;right:0;z-index:11;">
+      <svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:70px;">
+        <path d="M0,42 C240,80 720,10 1100,55 C1240,72 1360,48 1440,52 L1440,70 L0,70 Z" fill="#ffffff"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section" style="background:#fff;">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-wrap" data-r>
+        <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80&auto=format&fit=crop" alt="Baidarės upėje" loading="lazy"/>
+        <div class="about-stat"><div class="num">20+</div><div class="lbl">Metų patirtis<br>nuo 2003 m.</div></div>
+      </div>
+      <div data-r data-d="1">
+        <span class="eyebrow">Apie mus</span>
+        <h2>Patikimas partneris vandens nuotykiams ir poilsiui</h2>
+        <div class="divider"></div>
+        <p style="margin-bottom:13px;">Per daugiau nei du dešimtmečius „Turistauk.lt" tapo vienu patikimiausių baidarių nuomos ir poilsiavietės partnerių Žemaitijoje. Organizuojame maršrutus Jūros upe šeimoms, įmonių komandoms ir mokyklų grupėms.</p>
+        <p>Mūsų stovyklavietė „Dobilų Slėnis" įsikūrusi Padievaičio kaime, Šilalės rajone – tiesiog prie garsaus Padievaičio piliakalnio. Čia rasi viską, ko reikia tikram poilsiui gamtoje.</p>
+        <div class="features-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:26px;">
+          <div class="feat"><div class="feat-icon">🛶</div><div><h4>Moderni įranga</h4><p>Šiuolaikinės baidarės visiems</p></div></div>
+          <div class="feat"><div class="feat-icon">🚐</div><div><h4>Patikimas transportas</h4><p>Nuvežame ir parvežame</p></div></div>
+          <div class="feat"><div class="feat-icon">🗺️</div><div><h4>Individualūs maršrutai</h4><p>Pagal grupės poreikius</p></div></div>
+          <div class="feat"><div class="feat-icon">👨‍👩‍👧</div><div><h4>Šeimoms ir grupėms</h4><p>Vaikai, mokyklos, įmonės</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA CALL -->
+<section id="cta-call">
+  <div class="container">
+    <div class="cta-inner" data-r>
+      <span class="eyebrow" style="color:var(--sand);">Rezervacija</span>
+      <h2>Skambinkite ir rezervuokite jau šiandien!</h2>
+      <p>Vienas skambutis – ir jūsų nuotykis Žemaitijoje bus suplanuotas. Atsakome greitai ir padedame pasirinkti geriausią variantą.</p>
+      <div class="cta-phones">
+        <a href="tel:+37069975546" class="cta-card">
+          <div class="cta-card-icon">📞</div>
+          <div><div class="cta-card-who">Nameliai · Pavėsinės · SPA · Kubilas</div><div class="cta-card-num">+370 699 75546</div><div class="cta-card-role">Dženeta – apgyvendinimas ir rezervacijos</div></div>
+        </a>
+        <a href="tel:+37065226904" class="cta-card">
+          <div class="cta-card-icon">🛶</div>
+          <div><div class="cta-card-who">Baidarės · Maršrutai · Grupės · Mokyklos</div><div class="cta-card-num">+370 652 26904</div><div class="cta-card-role">Artūras – baidarių nuoma ir maršrutai</div></div>
+        </a>
+      </div>
+      <div class="cta-sep"><span>arba susisiekite kitais būdais</span></div>
+      <div class="cta-extras">
+        <a href="mailto:info@turistauk.lt" class="cta-extra">✉️ info@turistauk.lt</a>
+        <a href="https://facebook.com/turistauk" target="_blank" class="cta-extra">📘 Facebook žinutė</a>
+        <span class="cta-extra">🕐 Atsakome kasdien 8:00 – 21:00</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROUTES -->
+<section id="routes" class="section" style="background:var(--cream);">
+  <div class="container">
+    <div class="sh c" data-r>
+      <span class="eyebrow">Baidarių maršrutai</span>
+      <h2>Išsirink savo nuotykį</h2>
+      <div class="divider"></div>
+      <p style="max-width:510px;margin:0 auto;color:var(--text-s);">Jūros upė – rami Žemaitijos upė su daugybe vingių ir gražiausiomis pakrantėmis. Tinkama visiems – nuo pradedančiųjų iki patyrusių baidarininkų.</p>
+    </div>
+    <div class="grid-3">
+      <div class="route-card" data-r data-d="1">
+        <div class="route-img ri1"><div class="rbadge"><span class="badge">⭐ Populiariausias</span></div></div>
+        <div class="route-body">
+          <h3>Paragaudis – Dobilų Slėnis – Pajūris</h3>
+          <div class="route-meta"><span class="mpill">📍 22–30 km</span><span class="mpill">⏱ 1–2 dienos</span></div>
+          <p>Įspūdingiausias maršrutas – pro gražiausius Jūros upės vingius, su nakvyne „Dobilų Slėnyje". Puikiai tinka įmonių išvykoms ir aktyvesnėms šeimoms.</p>
+          <a href="tel:+37065226904" class="btn btn-primary btn-sm">📞 Skambinti dėl maršruto</a>
+        </div>
+      </div>
+      <div class="route-card" data-r data-d="2">
+        <div class="route-img ri2"><div class="rbadge"><span class="badge" style="background:var(--river);">👨‍👩‍👧 Šeimoms</span></div></div>
+        <div class="route-body">
+          <h3>Kvėdarna – Pajūris</h3>
+          <div class="route-meta"><span class="mpill">📍 ~15 km</span><span class="mpill">⏱ 1 diena</span></div>
+          <p>Tobulas vienos dienos maršrutas šeimoms su vaikais ir pradedantiesiems. Ramus ruožas, daug vietos sustoti ir pasimėgauti gamta.</p>
+          <a href="tel:+37065226904" class="btn btn-river btn-sm">📞 Skambinti dėl maršruto</a>
+        </div>
+      </div>
+      <div class="route-card" data-r data-d="3">
+        <div class="route-img ri3"><div class="rbadge"><span class="badge" style="background:var(--wood);">🎣 Žvejams</span></div></div>
+        <div class="route-body">
+          <h3>Pajūris – Balskai</h3>
+          <div class="route-meta"><span class="mpill">📍 25 km</span><span class="mpill">⏱ 1–2 dienos</span></div>
+          <p>Ramesnis maršrutas žvejams ir gamtos mylėtojams. Tyliausios Jūros upės atkarpos, tobulos žvejybai ir kontempliacijai.</p>
+          <a href="tel:+37065226904" class="btn btn-wood btn-sm">📞 Skambinti dėl maršruto</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCOMMODATION -->
+<section id="accommodation" class="section" style="background:var(--forest-d);">
+  <div class="container">
+    <div class="sh" data-r>
+      <span class="eyebrow" style="color:var(--sand);">Apgyvendinimas</span>
+      <h2 style="color:var(--cream);">Dobilų Slėnis – Poilsio Oazė</h2>
+      <div class="divider"></div>
+      <p style="color:rgba(247,243,236,.73);max-width:600px;">Privati stovyklavietė Padievaičio k., Šilalės r., prie Padievaičio piliakalnio.</p>
+    </div>
+    <div class="grid-2" style="margin-top:38px;">
+      <div class="accom-card" data-r data-d="1"><div class="accom-icon">🏡</div><h3>Poilsio nameliai</h3><p>5 jaukūs mediniai nameliai su terasomis.</p><ul><li>Iki 8 miegamųjų vietų</li><li>Medinės terasos</li><li>Patalynė ir rankšluosčiai</li><li>Apšvietimas ir elektra</li></ul></div>
+      <div class="accom-card" data-r data-d="2"><div class="accom-icon">⛺</div><h3>Palapinių miestelis</h3><p>Romantiškos nakvynės po senoviniais ąžuolais.</p><ul><li>Erdvios vietos palapinėms</li><li>Senoviniai ąžuolai</li><li>Lauko dušai netoliese</li><li>10 € / asmuo per naktį</li></ul></div>
+      <div class="accom-card" data-r data-d="1"><div class="accom-icon">🏕️</div><h3>Pavėsinės grupėms</h3><p>3 apšviestos pavėsinės su inventoriumi.</p><ul><li>Elektra ir apšvietimas</li><li>Šaldytuvai produktams</li><li>Grotelės ir laužavietės</li><li>Malka įtraukta</li></ul></div>
+      <div class="accom-card" data-r data-d="2"><div class="accom-icon">🔥</div><h3>Pramogos ir SPA</h3><p>Atsipalaiduokite po aktyvios dienos.</p><ul><li>Kubilas su hidromasyžu ir LED</li><li>Tradicinė pirtis</li><li>Tinklinio aikštelė</li><li>Lauko dušai ir WC</li></ul></div>
+    </div>
+    <div class="amenities-row" data-r>
+      <div class="amenity"><div class="amenity-icon">🛁</div><span>Kubilas su hidromasyžu</span></div>
+      <div class="amenity"><div class="amenity-icon">🔥</div><span>Tradicinė pirtis</span></div>
+      <div class="amenity"><div class="amenity-icon">🏐</div><span>Tinklinio aikštelė</span></div>
+      <div class="amenity"><div class="amenity-icon">🌳</div><span>Senoviniai ąžuolai</span></div>
+      <div class="amenity"><div class="amenity-icon">🪵</div><span>Malka įtraukta</span></div>
+      <div class="amenity"><div class="amenity-icon">🚿</div><span>Lauko dušai</span></div>
+      <div class="amenity"><div class="amenity-icon">❄️</div><span>Šaldytuvai pavėsinėse</span></div>
+      <div class="amenity"><div class="amenity-icon">🅿️</div><span>Nemokama parkavimo aikštelė</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wave-sep" style="background:var(--forest-d);">
+  <svg viewBox="0 0 1440 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:50px;">
+    <path d="M0,20 C480,60 960,0 1440,30 L1440,50 L0,50 Z" fill="#ffffff"/>
+  </svg>
+</div>
+
+<!-- PRICING -->
+<section id="pricing" class="section" style="background:#fff;">
+  <div class="container">
+    <div class="sh c" data-r>
+      <span class="eyebrow">Kainų lentelė</span>
+      <h2>Skaidrūs ir sąžiningi įkainiai</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="pricing-grid">
+      <div data-r>
+        <h3 style="margin-bottom:18px;">Apgyvendinimas ir pramogos</h3>
+        <table class="ptable">
+          <thead><tr><th>Paslauga</th><th style="text-align:right;">Kaina</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Poilsio namelis</strong><br><span style="font-size:.78rem;color:var(--text-s);">1 namelis / naktis (iki 8 vietų)</span></td><td>120–160 €</td></tr>
+            <tr><td><strong>Pavėsinė</strong><br><span style="font-size:.78rem;color:var(--text-s);">nuomos kaina dienai</span></td><td>Pagal susitarimą</td></tr>
+            <tr><td><strong>Palapinės vieta</strong><br><span style="font-size:.78rem;color:var(--text-s);">1 asmuo / naktis</span></td><td>10 €</td></tr>
+            <tr><td><strong>Kubilas (mobilusis)</strong><br><span style="font-size:.78rem;color:var(--text-s);">su hidromasyžu ir LED</span></td><td>100 €</td></tr>
+            <tr><td><strong>Pirtis</strong><br><span style="font-size:.78rem;color:var(--text-s);">kūrenimas + naudojimasis</span></td><td>Pagal susitarimą</td></tr>
+          </tbody>
+        </table>
+        <div class="pnote"><strong>🌙 Tylos valandos: 22:00 – 8:00</strong><br>Dėl tikslių kainų ir laisvų datų – <strong>skambinkite</strong>! Didelėms grupėms suteikiame nuolaidų.</div>
+        <div style="margin-top:22px;"><a href="tel:+37069975546" class="btn btn-primary">📞 Skambinti dėl kainų</a></div>
+      </div>
+      <div class="pcards" data-r data-d="1">
+        <div style="background:linear-gradient(135deg,var(--forest),var(--river));border-radius:16px;padding:26px;color:#fff;">
+          <h4 style="color:#fff;font-family:'Playfair Display',serif;font-size:1.15rem;margin-bottom:8px;">Populiariausias paketas</h4>
+          <p style="color:rgba(255,255,255,.8);font-size:.88rem;margin-bottom:14px;">Namelis + Kubilas – tobulas vakaro finalas po dienos baidarėse!</p>
+          <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--sand);">220–260 €</div>
+          <div style="font-size:.78rem;color:rgba(255,255,255,.6);margin-bottom:16px;">viena naktis grupei</div>
+          <a href="tel:+37069975546" class="btn btn-outline btn-sm">📞 Rezervuoti</a>
+        </div>
+        <div class="pcard"><div class="pcard-icon g">🏡</div><div><h4>Poilsio namelis</h4><div class="pval">120–160 €</div><div class="punit">/ naktis iki 8 žmonių</div></div></div>
+        <div class="pcard"><div class="pcard-icon b">🛁</div><div><h4>Kubilas su hidromasyžu</h4><div class="pval">100 €</div><div class="punit">/ vienas kartas</div></div></div>
+        <div class="pcard"><div class="pcard-icon w">⛺</div><div><h4>Palapinės vieta</h4><div class="pval">10 €</div><div class="punit">/ asmuo per naktį</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wave-sep" style="background:#fff;">
+  <svg viewBox="0 0 1440 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:50px;">
+    <path d="M0,30 C360,0 1080,60 1440,20 L1440,50 L0,50 Z" fill="var(--cream)"/>
+  </svg>
+</div>
+
+<!-- CONTACT -->
+<section id="kontaktai" class="section" style="background:var(--cream);">
+  <div class="container">
+    <div class="sh c" data-r>
+      <span class="eyebrow">Kontaktai</span>
+      <h2>Susisiekite su mumis</h2>
+      <div class="divider"></div>
+      <p style="max-width:480px;margin:0 auto;color:var(--text-s);">Turite klausimų? Skambinkite, rašykite el. paštu ar užsukite – padėsime suplanuoti tobulą poilsį!</p>
+    </div>
+    <div class="contact-grid" style="margin-top:46px;">
+      <div data-r>
+        <h3 style="margin-bottom:22px;">Kontaktinė informacija</h3>
+        <div class="ci"><div class="ci-icon">📍</div><div><h4>Adresas</h4><p>Padievaičio k., 75344 Šilalės r.<br><small style="color:var(--text-s);">Prie Padievaičio piliakalnio</small></p></div></div>
+        <div class="ci"><div class="ci-icon">📞</div><div><h4>Dženeta – apgyvendinimas, rezervacijos</h4><a href="tel:+37069975546">+370 699 75546</a></div></div>
+        <div class="ci"><div class="ci-icon">📞</div><div><h4>Artūras – baidarės, maršrutai</h4><a href="tel:+37065226904">+370 652 26904</a></div></div>
+        <div class="ci"><div class="ci-icon">✉️</div><div><h4>El. paštas</h4><a href="mailto:info@turistauk.lt">info@turistauk.lt</a></div></div>
+        <div class="ci"><div class="ci-icon">🕐</div><div><h4>Darbo laikas</h4><p>Kasdien 8:00 – 21:00<br><small style="color:var(--text-s);">Tylos valandos: 22:00 – 8:00</small></p></div></div>
+        <div class="social-row">
+          <a href="https://facebook.com/turistauk" target="_blank" rel="noopener" class="sbtn sfb">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </a>
+          <a href="https://instagram.com/turistauk" target="_blank" rel="noopener" class="sbtn sig">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            Instagram
+          </a>
+        </div>
+      </div>
+      <div data-r data-d="1">
+        <div class="phone-box">
+          <h3>Rezervuokite telefonu</h3>
+          <p class="sub">Skambinkite ir viską sutarsime per kelias minutes. Padėsime pasirinkti geriausią datą ir paketą!</p>
+          <a href="tel:+37069975546" class="pbox-card">
+            <div class="pbox-icon">📞</div>
+            <div><div class="pbox-who">Nameliai · Pavėsinės · Kubilas · Pirtis</div><div class="pbox-num">+370 699 75546</div><div class="pbox-role">Dženeta – apgyvendinimas ir rezervacijos</div></div>
+          </a>
+          <a href="tel:+37065226904" class="pbox-card">
+            <div class="pbox-icon">🛶</div>
+            <div><div class="pbox-who">Baidarės · Maršrutai · Grupės · Mokyklos</div><div class="pbox-num">+370 652 26904</div><div class="pbox-role">Artūras – baidarių nuoma ir maršrutai</div></div>
+          </a>
+          <a href="mailto:info@turistauk.lt" class="pbox-email">✉️&nbsp; info@turistauk.lt</a>
+          <p class="pbox-note">🕐 Atsakome kasdien 8:00 – 21:00 · Tylos valandos 22:00–8:00</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="flogo">Turistauk<span>.lt</span></a>
+        <p style="max-width:270px;">Baidarių nuoma ir poilsio stovyklavietė „Dobilų Slėnis" Žemaitijoje. Jūsų nuotykis prasideda čia – nuo 2003 metų.</p>
+      </div>
+      <div>
+        <h5>Greitos nuorodos</h5>
+        <ul>
+          <li><a href="#pradzia">Pradžia</a></li>
+          <li><a href="#routes">Baidarių maršrutai</a></li>
+          <li><a href="#accommodation">Dobilų Slėnis</a></li>
+          <li><a href="#pricing">Kainos</a></li>
+          <li><a href="#kontaktai">Kontaktai</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Kontaktai</h5>
+        <ul>
+          <li><a href="tel:+37069975546">📞 +370 699 75546 (Dženeta)</a></li>
+          <li><a href="tel:+37065226904">📞 +370 652 26904 (Artūras)</a></li>
+          <li><a href="mailto:info@turistauk.lt">✉️ info@turistauk.lt</a></li>
+          <li><a href="#">📍 Padievaičio k., Šilalės r.</a></li>
+          <li><a href="https://facebook.com/turistauk" target="_blank">📘 Facebook</a></li>
+          <li><a href="https://instagram.com/turistauk" target="_blank">📷 Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fbottom">
+      <div>
+        <span>© 2026 Turistauk.lt. Visos teisės saugomos.</span>
+        <span style="margin:0 10px;">|</span>
+        <a href="#">Privatumo politika</a>
+        <span style="margin:0 10px;">|</span>
+        <a href="#">Taisyklės</a>
+      </div>
+      <div class="nature-pledge">🌿 Gerbiame gamtą ir kitus baidarininkus. Palikite gamtą tokią, kokią norėtumėte rasti.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── NAV ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60), {passive:true});
+navbar.classList.add('scrolled');
+const hb = document.getElementById('hamburger');
+const mm = document.getElementById('mobileMenu');
+hb.addEventListener('click', () => mm.classList.toggle('open'));
+function cm(){mm.classList.remove('open');}
+
+/* ── REVEAL ── */
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}
+}), {threshold:.1});
+document.querySelectorAll('[data-r]').forEach(el => obs.observe(el));
+
+/* ── PARALLAX BG ── */
+const heroBg = document.getElementById('heroBg');
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if(!ticking){
+    requestAnimationFrame(() => {
+      const scrollY = window.scrollY;
+      if(scrollY < window.innerHeight * 1.5){
+        heroBg.style.transform = `translateY(${scrollY * 0.38}px)`;
+      }
+      ticking = false;
+    });
+    ticking = true;
+  }
+}, {passive:true});
+
+/* ── 3D MOUSE TILT ── */
+const hero3d = document.getElementById('hero3d');
+const heroSection = document.getElementById('pradzia');
+let mouseX = 0, mouseY = 0;
+heroSection.addEventListener('mousemove', e => {
+  const rect = heroSection.getBoundingClientRect();
+  mouseX = (e.clientX - rect.left) / rect.width  - 0.5;
+  mouseY = (e.clientY - rect.top)  / rect.height - 0.5;
+  hero3d.style.transform = `rotateY(${mouseX * 6}deg) rotateX(${-mouseY * 4}deg)`;
+  heroBg.style.transform = `translateY(${window.scrollY * 0.38}px) translateX(${mouseX * -18}px)`;
+}, {passive:true});
+heroSection.addEventListener('mouseleave', () => {
+  hero3d.style.transform = 'rotateY(0deg) rotateX(0deg)';
+},{passive:true});
+
+/* ── FLOATING BOKEH PARTICLES ── */
+const hero = document.getElementById('hero');
+const colors = ['rgba(201,170,124,.55)','rgba(47,125,173,.4)','rgba(44,91,74,.45)','rgba(255,255,255,.3)'];
+for(let i = 0; i < 22; i++){
+  const b = document.createElement('div');
+  b.className = 'bokeh';
+  const size = Math.random() * 18 + 6;
+  b.style.cssText = `
+    width:${size}px;height:${size}px;
+    left:${Math.random()*100}%;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    animation-duration:${Math.random()*14+10}s;
+    animation-delay:${Math.random()*-20}s;
+  `;
+  hero.appendChild(b);
+}
+
+/* ── CANVAS PARTICLES (flowing dots) ── */
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize(){
+  W = canvas.width  = hero.offsetWidth;
+  H = canvas.height = hero.offsetHeight;
+}
+resize();
+window.addEventListener('resize', resize, {passive:true});
+
+function createParticle(){
+  return {
+    x: Math.random()*W, y: Math.random()*H,
+    vx: (Math.random()-.5)*.4, vy: (Math.random()-.5)*.3 - .15,
+    size: Math.random()*2.5+.5,
+    alpha: Math.random()*.5+.1,
+    color: colors[Math.floor(Math.random()*colors.length)]
+  };
+}
+for(let i=0;i<70;i++) particles.push(createParticle());
+
+function animateParticles(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if(p.y < -10) { p.y = H+10; p.x = Math.random()*W; }
+    if(p.x < -10) p.x = W+10;
+    if(p.x > W+10) p.x = -10;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+</script>
+</body>
+</html>
